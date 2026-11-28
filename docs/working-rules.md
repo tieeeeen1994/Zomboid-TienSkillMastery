@@ -182,9 +182,9 @@ engine findings and a full-decompile recipe.
 The game folder runs PZ_Optimization (pzopt), a self-built 42.22.2 port loaded through a Java agent
 (`-javaagent:pzopt/agent/pzopt-agent.jar`, classes under `pzopt/overrides/`). It overrides classes such as
 `KahluaTableImpl`, `zombie/Lua/Event`, `IsoGameCharacter`, `IsoPlayer`, `IsoWorld`, `WorldSoundManager` and
-`scripting/objects/Item`, and the user's fork adds gameplay overrides (`NetworkPlayerAI`: no `-debug` Ctrl
-shortcuts). When a decompile of the jar does not match what happens in game, check whether pzopt overrides that
-class. The build and release steps live in the fork (`D:\PZ_Optimization`, `tieeeeen1994/PZ_Optimization`).
+`scripting/objects/Item`, with no gameplay edits (the `-debug` Ctrl shortcuts are off through Zomboid Fixes' Java add-on,
+`NoDebugShortcuts`). When a decompile of the jar does not match what happens in game, check whether pzopt overrides that
+class. The local fork was dropped on 2026-11-29; updates come from upstream releases (xD3I/PZ_Optimization).
 
 ### Mods this one meets on the user's server
 
