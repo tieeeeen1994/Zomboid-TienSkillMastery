@@ -119,7 +119,7 @@ moment it is picked (it does not grow with mastery levels).
   not stop when you run, taking the magazine or the rounds out of a bag included, and your arms keep reloading while
   you run (vanilla, Gunworks and Guns of Marz guns, and Hot Brass's reload animations).
 - **Bludgeoning:** *Wild Swing*: every swing with a long blunt weapon also staggers back the zombies in front of you
-  that it did not hit, for a little endurance each.
+  (up to half a tile past its reach), all but the one it hits first, for a little endurance each.
 - **Swordsmanship:** *Hamstring*: sneaking and aiming with a long blade, every hit leaves the zombie crawling.
 - **Street Fighting:** *Battering Ram*: sprinting into a zombie knocks it down instead of tripping you, for a little
   endurance each. The first endurance moodle is a warning; from the second you stumble again.

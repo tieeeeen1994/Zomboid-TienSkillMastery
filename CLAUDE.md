@@ -9,6 +9,12 @@ The notes below grew as a log, and v1 sections are marked superseded. This secti
   2026-11-22/23). Fire Rate for single fire only and reaching Gunworks
   guns at last (`client/*_Combat.lua` header), Gunworks' `ISStackedMagazine` in the run-and-gun reload list
   (`shared/*_Signatures.lua`), the run-reload nodes regenerated with Hot Brass VCEF added (item 5 below). Not played.
+- **0.4.8 (2026-11-28, not played):** Wild Swing (push back) stopped once Bludgeoning's extra targets came in
+  (reported): every zombie the swing hit was spared the push, and the extra targets take a damage split
+  (`getHitDamage` by hit index) that rarely staggers them. Now only the first hit is spared (the hitreaction
+  actiongroup's `to_staggerback` needs only `bStaggerBack`, so a flinching zombie still takes the push next tick).
+  Cone depth was a fixed 1.5 tiles; now the swing's final reach (`getMaxRange(owner) x getRangeMod(owner)` after
+  the mastery boosts, vanilla's `isMeleeAttackRange`) + 0.5 (user). Header of `client/*_Combat.lua`.
 - **0.4.7 (2026-11-24, not played):** Running Reload stopped at the transfer (reported: pressed while running it
   did nothing, or ejected and never inserted). The reload key queues a vanilla `ISInventoryTransferAction` for a
   magazine or rounds in a bag (`transferIfNeeded`), `stopOnRun = true` for every transfer, and Java stops the whole
@@ -320,8 +326,8 @@ Engine facts are from the 42.21 jar (Vineflower, recipe in ZomboidFixesB42's CLA
   `unpack = table.unpack` for Lua 5.5.
 - Phase 3b, first part (same day): the relay grew zombie actions (`zombieAct` -> server: signature, distance, and
   push back's 0.01 endurance per zombie taken there -> `zombieActApply` to the owner; applied next tick, never inside
-  the hit): Bludgeoning's push back (cone noted at `OnWeaponSwingHitPoint`, the ones `OnWeaponHitCharacter` did not
-  report are staggered: attack position, hit force 0.6, hit dir, `setStaggerBack`, "wasHit") and Swordsmanship's
+  the hit): Bludgeoning's push back (cone noted at `OnWeaponSwingHitPoint`, all but the first `OnWeaponHitCharacter`
+  reports (0.4.8) are staggered: attack position, hit force 0.6, hit dir, `setStaggerBack`, "wasHit") and Swordsmanship's
   hamstring (`knockDown(false)` + `setBecomeCrawler(true)` + `setCanWalk(false)`). Hamstring falls inside the
   hit since 2026-11-08 (user: the zombie froze in its hit reaction, then fell; the actiongroup takes the knockdown only
   with no hit reaction playing): in `OnWeaponHitCharacter` the attacker's client makes the zombie `alwaysKnockedDown`

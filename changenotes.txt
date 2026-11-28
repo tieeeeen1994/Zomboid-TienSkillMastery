@@ -1,0 +1,7 @@
+0.4.8
+
+Fixes
+- Bludgeoning's Wild Swing works again with the mastery's extra targets. Every zombie the swing hit was spared the push, so once the extra targets reached the zombies that used to be pushed, they only flinched. Now only the first zombie hit is spared.
+
+Changes
+- Wild Swing reaches half a tile past the swing's full reach (weapon range, Blunt bonus and mastery Reach) instead of a fixed 1.5 tiles.

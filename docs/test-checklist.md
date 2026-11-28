@@ -174,6 +174,8 @@ These come from reading the code and were never confirmed on a server.
 **Combat**
 - [ ] A's thrown weapon is seen flying by B, and lands where both agree. A kill counts for the thrower.
 - [ ] *Wild Swing*: zombies in front that the swing missed stagger for both players, on both players' zombies.
+- [ ] *Wild Swing* with extra targets (mastery 5+, MultiHitZombies on): every zombie in front but the first one hit
+  staggers, extra targets included, out to half a tile past the weapon's reach.
 - [ ] *Hamstring*: B's zombie falls and gets up crawling, seen the same way by both.
 - [ ] Knifework's bonus against zombies not targeting you works on B's zombies.
 - [ ] Street Fighting's stomp and shove damage work with something in hand.

@@ -479,7 +479,6 @@ local notePush   -- push back (defined below)
 local function onHitPoint(owner, weapon)
     if not owner or not instanceof(owner, "IsoPlayer") or not owner:isLocalPlayer() or not weapon then return end
     restoreAll()
-    notePush(owner, weapon)
     local entry = { weapon = weapon, changes = {} }
 
     -- Stomp: the worn shoes' stomp power, whatever the weapon.
@@ -542,16 +541,23 @@ local function onHitPoint(owner, weapon)
     end
 
     if #entry.changes > 0 then table.insert(pending, entry) end
+    notePush(owner, weapon)   -- after the boosts: the cone reaches as far as this swing (Reach included)
 end
 Events.OnWeaponSwingHitPoint.Add(onHitPoint)
 
 -- Bludgeoning's signature, push back (phase 3b): every swing with a long blunt weapon also staggers back the zombies
--- in a cone in front (1.5 tiles deep, 120 degrees, `getForwardDirection`) that the swing did not hit, at 0.01
+-- in a cone in front (120 degrees, `getForwardDirection`) other than the swing's first hit, at 0.01
 -- endurance each (taken by the server; no push without the endurance). Noted at `OnWeaponSwingHitPoint`; the hits
 -- come right after in the same frame (`OnWeaponHitCharacter` per zombie hit), so the rest are pushed next tick
 -- through the relay (shared/TienSkillMastery_Relay.lua). Zombies on the floor and dragged corpses are skipped.
+-- Extra targets (2026-11-28): before, every hit zombie was spared, so once the mastery's extra targets hit the
+-- zombies that used to be pushed, they only took split damage and flinched. A zombie in its hit reaction still takes
+-- the push next tick (actiongroup hitreaction `to_staggerback`: just `bStaggerBack`).
+-- Depth = the swing's reach, vanilla's melee test (`IsoGameCharacter.isMeleeAttackRange`: `getMaxRange(owner) x
+-- getRangeMod(owner)`, rangeMod 1.2 at Blunt 7+), read after this file's boosts (mastery Reach), + PUSH_REACH
+-- (user, 2026-11-28; was a fixed 1.5 tiles). The hits, extra targets included, all use the plain reach.
 local pushes = {}   -- [player num] = { player, zombies = { [zombie] = true }, hit = { [zombie] = true } }
-local PUSH_DEPTH, PUSH_DOT = 1.5, 0.5
+local PUSH_DOT, PUSH_REACH = 0.5, 0.5
 
 notePush = function(owner, weapon)
     if M.weaponMastery(weapon) ~= "Bludgeoning" or owner:isDoShove() or not M.sig(owner, "Bludgeoning.SigPushBack") then
@@ -561,6 +567,7 @@ notePush = function(owner, weapon)
     if not list then return end
     local px, py = owner:getX(), owner:getY()
     local fx, fy = owner:getForwardDirectionX(), owner:getForwardDirectionY()
+    local depth = weapon:getMaxRange(owner) * weapon:getRangeMod(owner) + PUSH_REACH
     local found = {}
     for i = 0, list:size() - 1 do
         local z = list:get(i)
@@ -568,7 +575,7 @@ notePush = function(owner, weapon)
             and math.abs(z:getZ() - owner:getZ()) < 0.5 then
             local dx, dy = z:getX() - px, z:getY() - py
             local d = math.sqrt(dx * dx + dy * dy)
-            if d > 0.001 and d <= PUSH_DEPTH and (dx * fx + dy * fy) / d > PUSH_DOT then found[z] = true end
+            if d > 0.001 and d <= depth and (dx * fx + dy * fy) / d > PUSH_DOT then found[z] = true end
         end
     end
     pushes[owner:getPlayerNum()] = { player = owner, zombies = found, hit = {} }
@@ -610,8 +617,10 @@ end
 local function onWeaponHitCharacter(wielder, target, weapon, damage)
     if not wielder or not instanceof(wielder, "IsoPlayer") or not wielder:isLocalPlayer() then return end
     if not target or not instanceof(target, "IsoZombie") then return end
+    -- Only the swing's first hit is spared the push: the extra targets (Bludgeoning.ExtraTarget) take a damage
+    -- split (`getHitDamage` by hit index) that rarely staggers them, so they are pushed like the zombies not hit.
     local push = pushes[wielder:getPlayerNum()]
-    if push then push.hit[target] = true end
+    if push and not push.first then push.first = true; push.hit[target] = true end
     -- Swordsmanship's signature, hamstring (phase 3b): sneaking and aiming with a long blade, every hit goes for the
     -- legs and the zombie gets up crawling (applied on its owner through the relay).
     if not wielder:isDoShove() and weapon and M.weaponMastery(weapon) == "Swordsmanship" and wielder:isSneaking()

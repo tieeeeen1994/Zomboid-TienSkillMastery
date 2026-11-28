@@ -603,7 +603,7 @@ def("Mending", "SigRestore", 1, "sig")              -- reset an item's repair co
 def("Knifework", "SigLunge", 1.5, "sig", { unit = "tiles", max = 3 })     -- jaw-stab reach (tiles; vanilla 0.61), closed with a lunge
 def("Angling", "SigFishFinder", 1, "sig")           -- the aimed water's fish and trash shown
 -- Phase 3b.
-def("Bludgeoning", "SigPushBack", 1, "sig")         -- every swing staggers back the zombies in front it did not hit
+def("Bludgeoning", "SigPushBack", 1, "sig")         -- every swing staggers back the zombies in front but its first target
 def("Swordsmanship", "SigHamstring", 1, "sig")      -- sneaking and aiming, a long blade hit cripples into a crawler
 def("Engineering", "SigEngineOverhaul", 1, "sig")   -- Engine Parts raise a car's engine quality, +1 each
 def("FieldMedicine", "SigTriage", 1, "sig")         -- "Tend wounds": vanilla treatments queued for every part
