@@ -1,3 +1,8 @@
+0.4.9
+
+Changes
+- Bludgeoning's Wild Swing reaches a little further: zombies up to a tile past your swing's reach are pushed back (half a tile before). It works on a swing that hits nothing too.
+
 0.4.8
 
 Fixes

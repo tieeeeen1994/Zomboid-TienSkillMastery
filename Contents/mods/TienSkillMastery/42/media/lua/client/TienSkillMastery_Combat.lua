@@ -555,9 +555,13 @@ Events.OnWeaponSwingHitPoint.Add(onHitPoint)
 -- the push next tick (actiongroup hitreaction `to_staggerback`: just `bStaggerBack`).
 -- Depth = the swing's reach, vanilla's melee test (`IsoGameCharacter.isMeleeAttackRange`: `getMaxRange(owner) x
 -- getRangeMod(owner)`, rangeMod 1.2 at Blunt 7+), read after this file's boosts (mastery Reach), + PUSH_REACH
--- (user, 2026-11-28; was a fixed 1.5 tiles). The hits, extra targets included, all use the plain reach.
+-- (user, 2026-11-28; was a fixed 1.5 tiles; PUSH_REACH 0.5 -> 1, user 2026-11-30). The hits, extra targets
+-- included, all use the plain reach. A miss pushes too: `OnWeaponSwingHitPoint` fires on every swing
+-- (`SwipeStatePlayer` AttackCollisionCheck -> `CombatManager.attackCollisionCheck`, before the hit list), and a zombie
+-- that was not hit takes the stagger from its own state (idle / walktoward / pathfind / lunge `to_staggerback`: just
+-- `bStaggerBack`).
 local pushes = {}   -- [player num] = { player, zombies = { [zombie] = true }, hit = { [zombie] = true } }
-local PUSH_DOT, PUSH_REACH = 0.5, 0.5
+local PUSH_DOT, PUSH_REACH = 0.5, 1.0
 
 notePush = function(owner, weapon)
     if M.weaponMastery(weapon) ~= "Bludgeoning" or owner:isDoShove() or not M.sig(owner, "Bludgeoning.SigPushBack") then

@@ -430,7 +430,7 @@
     "IGUI_TienSkillMastery_Bonus_SigRestore": "Bring a repaired item back to full condition and clear its repair count, for three times the price of a repair (right-click the item in your inventory)",
     "IGUI_TienSkillMastery_Bonus_SigLunge": "Jaw stabs from up to %1 tiles away (vanilla 0.6), closing the gap",
     "IGUI_TienSkillMastery_Bonus_SigFishFinder": "Aiming at water shows its fish and trash",
-    "IGUI_TienSkillMastery_Bonus_SigPushBack": "Every swing staggers back the zombies in front, all but the one it hits first (endurance each)",
+    "IGUI_TienSkillMastery_Bonus_SigPushBack": "Every swing, hit or miss, staggers back the zombies in front, all but the one it hits first (endurance each)",
     "IGUI_TienSkillMastery_Bonus_SigHamstring": "Sneaking and aiming, long blade hits leave zombies crawling",
     "IGUI_TienSkillMastery_Bonus_SigEngineOverhaul": "Engine Parts raise a car's engine quality",
     "IGUI_TienSkillMastery_Overhaul": "Overhaul engine",
