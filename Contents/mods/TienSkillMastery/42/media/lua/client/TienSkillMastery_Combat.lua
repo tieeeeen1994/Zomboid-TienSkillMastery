@@ -84,7 +84,7 @@ Phase 2 (2026-11-07):
 - Executioner (Knifework): vanilla's close kill (a jaw stab) needs the target nearer than the knife's
   `getMinRange()`, at most one chasing zombie and a crit, which vanilla rolls in `pressedAttack` (certain from behind
   on an unaware zombie) before `OnWeaponSwing`. `AttackVars.closeKill` has no getter, so the close kill is found
-  the same way: a standing zombie in front within the min range and `getNumChasingZombies() <= 1`; then a roll makes
+  the same way: a standing zombie in front within the min range, `getNumChasingZombies() <= 1` and no crowd (see the lunge's "Safety"); then a roll makes
   the swing a crit. Setting it in `OnWeaponSwing` is before the swing anim is chosen (v1's crit reroll relies on it).
 - Shove damage (StreetFighting.ShoveDamage) and Ambush (Knifework.Ambush, a zombie whose target is not the attacker)
   go through `OnWeaponHitCharacter` to the zombie's owner (shared/TienSkillMastery_Relay.lua).
@@ -168,6 +168,29 @@ end
 -- MP: the client owns its position; 5 tiles a second is far under the Speed anti-cheat's 20. The jaw stab itself
 -- (`KnifeCrit*` anim nodes, `ZombieHitReaction=KnifeDeath`) hits at the widened max range whether the lunge got there
 -- or not. (A purple outline on the target, 2026-11-08, was dropped the same day.)
+-- Safety (2026-11-30, user: "jaw stabs can kill the player", bitten mid-stab and lunged into groups):
+-- - The lunge runs only for a real jaw stab (the swing is a crit after Executioner's roll). Before, every stab in the
+--   window lunged, and a closeKill swing without a crit is a plain stab (`KnifeDefault`, `ZombieHitReaction=Uppercut`):
+--   the player was carried a tile into a zombie that survived, with no protection.
+-- - The mastery's jaw stabs (this window and Executioner) need no other live zombie within CROWD_RADIUS tiles of the
+--   player (user, same day: "it makes me do a jaw stab even when there's several zombies"). Vanilla's own gate,
+--   `numChasingZombies <= 1`, counts only zombies whose `target` is the player (`IsoZombie.postUpdateInternal` ~3038),
+--   so a group that has not noticed the player, or is after someone else, passed it. 4 tiles covers the lunge: the
+--   target is at most 2 away (default reach since 2026-11-30, user; 1.5 before) plus 2 tiles around it. In a crowd the knife keeps its
+--   vanilla ranges and only vanilla's own jaw stabs happen. While the player sneaks, a zombie that has not noticed
+--   them (`getTarget()` not the player) does not count (user, same day: a sneaking master may lunge into an unaware
+--   group; the jaw stab is the quietest attack, a 4-tile world sound against 8-16 for a plain stab, `CombatManager`
+--   ~1165, and sneaking slows spotting during the animation).
+-- - The Lunge (the widened window and the move) needs the player to sneak (user, same day). Executioner does not: at
+--   the knife's own range it still makes close one-on-one stabs jaw stabs, under the crowd rule above.
+-- - Vanilla skips a zombie's bite (`AttackState.animEvent` AttackCollisionCheck ~163) while the **player's**
+--   `ZombieHitReaction` is `KnifeDeath`, for every zombie, never at Short Blade 4+ (`Rand.NextBool(max(0, 9 - 2 (L +
+--   1)))`, `Next(0)` = 0); but `KnifeCrit` sets it at 10% of the animation (`KnifeDefault` event d32350a4, TimePc 0.1),
+--   so bites from the side or behind (front ones return earlier while the player's `AttackType` is set) landed during
+--   the start, which the lunge fills. A jaw stab now sets it in `OnWeaponSwing` (fired in `SwipeStatePlayer.enter`,
+--   nothing clears it before the anim does; `exit` clears it ~442). Every reader sees the value it would have had at
+--   10% (the hit at 35%, `CombatManager` ~794 / ~1165 / ~4064). MP: the bite check runs on the zombie owner's client,
+--   normally the target's (this one); a zombie owned by another client never saw the variable in vanilla either.
 -- ---------------------------------------------------------------------------------------------------------------
 
 local knifeBase = {}    -- [player num] = { weapon, baseMin, baseMax, wideMin, wideMax }
@@ -175,6 +198,7 @@ local lunges = {}       -- [player num] = { target, untilMs, lastMs }
 local LUNGE_STOP = 0.55
 local LUNGE_SPEED = 5.0 -- tiles a second
 local LUNGE_MS = 400
+local CROWD_RADIUS = 4.0 -- no mastery jaw stab with another live zombie this near the player (tiles); ponytail: fixed, the reach option goes to 3
 
 --- One step between neighbouring squares on one level: orthogonal, or diagonal through either side square.
 local function canStep(from, to)
@@ -243,12 +267,39 @@ local function restoreKnife(num)
     knifeBase[num] = nil
 end
 
+--- True when a live zombie on the player's level other than the would-be target (the nearest one in front) is within
+--- CROWD_RADIUS tiles. While sneaking, only zombies whose target is the player count. The target is not known yet when
+--- the window opens (vanilla picks the close kill in `pressedAttack`, before `OnWeaponSwing`), hence the nearest in front.
+local function crowded(player)
+    local list = getCell():getZombieList()
+    local px, py, pz = player:getX(), player:getY(), player:getZ()
+    local fx, fy = player:getForwardDirectionX(), player:getForwardDirectionY()
+    local sneaking = player:isSneaking()
+    local near, front, frontD = {}, nil, nil
+    for i = 0, list:size() - 1 do
+        local z = list:get(i)
+        if z and not z:isDead() and not z:isReanimatedForGrappleOnly() and math.abs(z:getZ() - pz) < 0.5 then
+            local dx, dy = z:getX() - px, z:getY() - py
+            local d = dx * dx + dy * dy
+            if d < CROWD_RADIUS * CROWD_RADIUS then
+                near[#near + 1] = z
+                if dx * fx + dy * fy > 0 and (not frontD or d < frontD) then front, frontD = z, d end
+            end
+        end
+    end
+    for _, z in ipairs(near) do
+        if z ~= front and (not sneaking or z:getTarget() == player) then return true end
+    end
+    return false
+end
+
 local function updateKnifeWindow(player)
     local num = player:getPlayerNum()
     local weapon = player:getPrimaryHandItem()
     local k = knifeBase[num]
     local reach = weapon and instanceof(weapon, "HandWeapon") and isStabbingKnife(player, weapon)
-        and player:getStats():getNumChasingZombies() <= 1 and M.val(player, "Knifework.SigLunge") or 0
+        and player:isSneaking() and player:getStats():getNumChasingZombies() <= 1 and not crowded(player)
+        and M.val(player, "Knifework.SigLunge") or 0
     if k and (reach <= 0 or k.weapon ~= weapon) then
         restoreKnife(num)
         k = nil
@@ -271,7 +322,7 @@ end)
 
 startLunge = function(player, weapon)
     local k = knifeBase[player:getPlayerNum()]
-    if not k or player:isDoShove() then return end
+    if not k or player:isDoShove() or not player:isCriticalHit() then return end
     local target = swingTarget(player)
     if not target then return end
     local dx, dy = target:getX() - player:getX(), target:getY() - player:getY()
@@ -394,12 +445,29 @@ local function onWeaponSwing(player, weapon)
     if not mastery then return end
     local speed = M.val(player, mastery .. ".AttackSpeed")
 
-    if mastery == "Knifework" then startLunge(player, weapon) end
+    -- Vanilla writes the crit flag only for a swing with a target (`CombatManager.pressedAttack` ~3373, the one
+    -- `setCriticalHit` caller); a swing at nothing keeps the last swing's, and the `CriticalHit` anim variable reads
+    -- it, so after a jaw stab every miss played the jaw stab again (2026-11-30; Executioner and the crit reroll make
+    -- crits common). A master's swing at nothing is no crit.
+    if player:isCriticalHit() and not hasTarget(player) and M.hasSignature(player, mastery) then
+        player:setCriticalHit(false)
+    end
+
     if mastery == "Knifework" and not player:isDoShove() and not player:isCriticalHit()
         and WeaponType.getWeaponType(player) == WeaponType.KNIFE
         and not weapon:hasTag(ItemTag.NO_CRITICALS) and M.roll(player, "Knifework.Executioner")
-        and player:getStats():getNumChasingZombies() <= 1 and closeKillTarget(player, weapon) then
+        and player:getStats():getNumChasingZombies() <= 1 and not crowded(player)
+        and closeKillTarget(player, weapon) then
         player:setCriticalHit(true)
+    end
+    if mastery == "Knifework" then
+        -- A crit knife swing is a jaw stab (vanilla clears a knife crit that is no close kill): protected from the
+        -- first frame, not from 10% of the animation (see "Safety" above the lunge).
+        if player:isCriticalHit() and not player:isDoShove() and WeaponType.getWeaponType(player) == WeaponType.KNIFE
+            and M.hasSignature(player, "Knifework") then
+            player:setVariable("ZombieHitReaction", "KnifeDeath")
+        end
+        startLunge(player, weapon)
     end
 
     if not player:isDoShove() and not player:isCriticalHit() then

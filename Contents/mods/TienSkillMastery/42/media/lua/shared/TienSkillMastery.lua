@@ -557,6 +557,8 @@ def("Knifework", "SneakRunEndurance", 15, "less")
 -- without it is an ordinary stab. It forces the crit only from behind on a zombie with no target (~3306).
 def("Knifework", "Executioner", 100, "pts")
 def("Knifework", "Ambush", 25, "pct")
+-- Keep Knife: chance (10% a level) that a jaw stab does not leave the knife stuck in the jaw (KeepKnife.lua).
+def("Knifework", "KeepKnife", 100, "pts")
 def("Swordsmanship", "StrafeSpeed", 15, "pct")
 def("Conditioning", "Recovery", 10, "pct")
 def("Conditioning", "MuscleStrain", 25, "less")
@@ -600,7 +602,7 @@ def("Fieldcraft", "SigZombieSense", 1, "sig")       -- zombies in the forage cir
 def("Firearms", "SigQuickdraw", 4, "sig", { unit = "times", max = 20 })   -- one-handed gun drawn / holstered x times faster
 def("Firearms", "SigRunReload", 1, "sig")           -- reloading does not stop when running
 def("Mending", "SigRestore", 1, "sig")              -- reset an item's repair count with its first fixer
-def("Knifework", "SigLunge", 1.5, "sig", { unit = "tiles", max = 3 })     -- jaw-stab reach (tiles; vanilla 0.61), closed with a lunge
+def("Knifework", "SigLunge", 2, "sig", { unit = "tiles", max = 3 })     -- jaw-stab reach (tiles; vanilla 0.61), closed with a lunge
 def("Angling", "SigFishFinder", 1, "sig")           -- the aimed water's fish and trash shown
 -- Phase 3b.
 def("Bludgeoning", "SigPushBack", 1, "sig")         -- every swing staggers back the zombies in front but its first target

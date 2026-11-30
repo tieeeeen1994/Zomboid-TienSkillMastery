@@ -28,6 +28,9 @@ are at the top of each file). A break should print FAILED.
 | `falls_test.py` | Safe falls on a port of `updateFalling` at 1x and 5x: safe drops harmless, higher drops one floor lower, non-masters vanilla |
 | `stealth_test.py` | Stealth: own-square work noise cut, admin noises and non-masters left alone, a master's melee weapon quieter while held and put back after, guns left alone |
 | `distraction_test.py` | Distraction Throw: what is throwable, only from the hand and for a master, the server's checks, the arc (walls, low fences), glass breaking, landing noise and sound by material |
+| `knife_test.py` | Knifework safety: a jaw stab protected from its first frame, the lunge only on a jaw stab and never into a group |
+| `keepknife_test.py` | Knifework's Keep Knife: the knife given back after vanilla sticks it in the jaw, sure at mastery 10, the same roll on client and server |
+| `ram_test.py` | Battering Ram: contact knockdowns, and a zombie attacking the master knocked down within its bite reach |
 | `losethem_test.py` | Stealth's Lose Them and Unseen: the server's list of masters, Lose Them timed on the master's game (crouched, out of sight, 3 s) and applied on the zombie's owner, here or through the server, Unseen dropping only new targets of a crouched and still master and walking them on or away, the cleared "last spotted" |
 | `crit_test.py` | Firearms crit: a trigger pull with a target crits at vanilla's chance plus the bonus, never for non-masters or NoCriticals guns; the gun's crit chance raised for the shot (Guns of Tien's per-target rolls) and put back |
 | `firerate_test.py` | Firearms fire rate for single fire only (vanilla Single, Gunworks RealSingle, no fire mode), never auto or burst: the shot animation, the recoil-delay drain with its 150 ms floor, Gunworks' RPM gate reached through `require` and wrapped at game start; nothing breaks without Gunworks |

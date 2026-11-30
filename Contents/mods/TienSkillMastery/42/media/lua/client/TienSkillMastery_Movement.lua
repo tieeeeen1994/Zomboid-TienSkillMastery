@@ -49,6 +49,11 @@ also made not solid for that update: vanilla bumps (and trips) only on objects t
 false while `solid` is false (`IsoMovingObject` ~1174), and `IsoZombie` sets `solid = true` again in its own update
 (~3407), so the flag cannot stick; it is set here, inside the player's update right before its `separate`, every
 update, and put back at once for a zombie no longer in reach.
+A zombie attacking the master is knocked down within its bite reach, 1.0 tile (user, 2026-11-30: attacking zombies
+were not knocked down and bit the master's back). Before, only contact (0.65) knocked down, while every zombie within
+0.8 was already not solid: sprinting past an attacking zombie at 0.65-1.0 neither bumped nor knocked it, and its bite
+(`AttackState` AttackCollisionCheck, reach 1.0) landed as the master went by. `isZombieAttacking()` is the zombie's
+state (`AttackState.isAttacking`) or, for a remote zombie on a client, its bite animation.
 ]]
 
 if isServer() then return end
@@ -62,6 +67,8 @@ local BOWL_REACH = 1.0       -- tiles: the nearest zombie this close is shielded
 local NONSOLID_REACH = 0.8   -- tiles: every standing zombie this close is not solid for this update (no bump at all)
 local BOWL_CONTACT = 0.65    -- tiles: and knocked down once this close (vanilla's contact: the two widths, ~0.5,
                              -- against next positions), so one merely passed is not
+local ATTACK_REACH = 1.0     -- tiles: a zombie attacking the master is knocked down this close, its own bite reach
+                             -- (`AttackState.triggerPlayerReaction` skips a target farther than 1.0)
 local unsolid = {}           -- [zombie] = true while made not solid here
 
 local function restoreSolid(keep)
@@ -92,9 +99,9 @@ local function bowlOver(player)
             local dx, dy = z:getX() - px, z:getY() - py
             local d = math.sqrt(dx * dx + dy * dy)
             if d < bestD and d > 0.001 then best, bestD = z, d end
-            if d <= NONSOLID_REACH then
-                near[z] = true
-                if d <= BOWL_CONTACT then knock[#knock + 1] = z end
+            if d <= NONSOLID_REACH then near[z] = true end
+            if d <= BOWL_CONTACT or (d <= ATTACK_REACH and z:getTarget() == player and z:isZombieAttacking()) then
+                knock[#knock + 1] = z
             end
         end
     end

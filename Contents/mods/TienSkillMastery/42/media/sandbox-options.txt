@@ -763,7 +763,7 @@ option TienSkillMastery.Knifework_SigLunge
     type = double,
     min = 0,
     max = 3,
-    default = 1.5,
+    default = 2,
     page = TienSkillMasteryCombat,
     translation = TienSkillMastery_Knifework_SigLunge,
 }
@@ -836,6 +836,16 @@ option TienSkillMastery.Knifework_Ambush
     default = 25,
     page = TienSkillMasteryCombat,
     translation = TienSkillMastery_Knifework_Ambush,
+}
+
+option TienSkillMastery.Knifework_KeepKnife
+{
+    type = double,
+    min = 0,
+    max = 100,
+    default = 100,
+    page = TienSkillMasteryCombat,
+    translation = TienSkillMastery_Knifework_KeepKnife,
 }
 
 option TienSkillMastery.Conditioning_Skill_Strength

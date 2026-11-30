@@ -1,12 +1,10 @@
-0.4.9
+0.4.10
 
 Changes
-- Bludgeoning's Wild Swing reaches a little further: zombies up to a tile past your swing's reach are pushed back (half a tile before). It works on a swing that hits nothing too.
-
-0.4.8
+- Knifework's Lunge works only while sneaking, and reaches 2 tiles (1.5 before). Servers that already run the mod keep their saved value: set Knifework: Lunge (tiles) to 2 in the sandbox options (applies at once).
+- New Knifework effect, Keep Knife: 10% a mastery level that a jaw stab does not leave your knife stuck in the zombie's jaw; at mastery 10 it never sticks. Sandbox option Knifework: Chance a jaw stab does not leave your knife stuck in the zombie.
 
 Fixes
-- Bludgeoning's Wild Swing works again with the mastery's extra targets. Every zombie the swing hit was spared the push, so once the extra targets reached the zombies that used to be pushed, they only flinched. Now only the first zombie hit is spared.
-
-Changes
-- Wild Swing reaches half a tile past the swing's full reach (weapon range, Blunt bonus and mastery Reach) instead of a fixed 1.5 tiles.
+- Knifework jaw stabs are safer. The mastery no longer makes jaw stabs when another zombie is within 4 tiles of you: it only counted zombies chasing you, so a group that had not noticed you, or was after someone else, still got the long-reach jaw stab and Executioner, and you were stuck in the animation among them. While sneaking, zombies that have not noticed you do not count, so you can still pick off an unaware group. The lunge only runs for a real jaw stab (a plain stab used to carry you into a zombie that survived). Zombies cannot bite you from the first frame of a jaw stab; before, side and rear bites still landed during its first tenth, while you were lunging in.
+- After a jaw stab, every knife swing that hit nothing played the jaw stab again: the game keeps the last swing's critical hit when a swing has no target. A master's swing at nothing is no longer a critical hit.
+- Street Fighting's Battering Ram knocks down a zombie that is attacking you as soon as it is within biting reach. Before, it only knocked down zombies you ran right into, so sprinting past an attacking zombie went through it and it bit your back.

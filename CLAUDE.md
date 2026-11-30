@@ -172,7 +172,7 @@ Standalone mod, started 2026-11-05.
 (the throw key: held and carried axes, swing / hit sounds, damage on arrival; the reticle since replaced by an
 outline, animal and PvP targets added after that test, those played 2026-11-08); 2026-11-08: Smithing's Masterwork and Handicraft's
 Craftsmanship (marks, passing on, tooltip), Construction's Clean Cuts and Clean Breaks (with the flat stone recipe), Conditioning's Pack Mule (moodle one level lower
-via max weight), Knifework's Lunge (1.5-tile reach, vanilla's TargetDist target), Engineering's Engine Overhaul, Street Fighting's
+via max weight), Knifework's Lunge (sneaking only, 2-tile reach, 1.5 until 2026-11-30, vanilla's TargetDist target), Engineering's Engine Overhaul, Street Fighting's
 Battering Ram, Handicraft's Deft Hands (transfers and grabs included), Fieldcraft's Steady Eyes and Sixth Sense, Field
 Medicine's Field Triage (sort, low-health priority, key, shared list; no menu since 2026-11-09; 2026-11-09: the fewest-actions rework, user reports it works), Needlework and the stitching pain passive,
 Provisioning's Choice Cuts and Savory Meals, Mending's Restoration, Bludgeoning's Wild Swing, Swordsmanship's Hamstring,
@@ -315,13 +315,25 @@ Engine facts are from the 42.21 jar (Vineflower, recipe in ZomboidFixesB42's CLA
   stand-in, the timers fire `animEvent`, and the animation's copies of those events are ignored. The clip plays
   while running since 2026-11-20 (`shared/*_RunReload.lua`, the maskingright copies); restore
   (`shared/*_RestoreAction.lua` + `client/*_Restore.lua`, `FixingManager.useFixer` of the first fixer, then
-  `setHaveBeenRepaired(0)`); the lunge (Combat: knife min **and** max range raised to the reach, 1.5 tiles, while 0-1
+  `setHaveBeenRepaired(0)`); the lunge (Combat: knife min **and** max range raised to the reach, 2 tiles (1.5 until 2026-11-30), while 0-1
   chasers; vanilla values kept per hand item and put back, and on `OnSave` because `HandWeapon.save` writes a max
   range other than 1.0; until 2026-11-08 only min range x1.5, which `calcValidTargets` capped at the knife's max range
   ~0.9, so the lunge only moved the player for targets 0.61-0.9 away; moved toward the target at up to 5 tiles a second
   for at most 0.4 s, diagonal steps allowed, a blocked step slides along one axis; the target is vanilla's own, the standing zombie at
   the `TargetDist` variable `pressedAttack` sets just before `OnWeaponSwing` (an own search missed far jaw stabs);
-  Executioner's close-kill test uses it too; a purple outline on it was tried and dropped 2026-11-08); `client/*_FishFinder.lua`. Third harness file `tests3.lua` (14
+  Executioner's close-kill test uses it too; a purple outline on it was tried and dropped 2026-11-08; since 2026-11-30
+  (0.4.10, "jaw stabs can kill the player": bitten mid-stab, lunged into groups) the lunge runs only for a crit swing,
+  the window and Executioner need no second live zombie within 4 tiles of the player (vanilla's
+  `numChasingZombies` counts only zombies targeting the player, `IsoZombie.postUpdateInternal`; while sneaking only
+  zombies targeting the player count, the nearest one in front standing in for the target; the Lunge only while
+  sneaking, Executioner also walking), and a master's jaw stab sets the player's
+  `ZombieHitReaction=KnifeDeath` in `OnWeaponSwing`: vanilla's bite skip (`AttackState` ~163, every zombie, Short
+  Blade 4+) reads that variable, which `KnifeCrit` only sets at 10% of the animation;
+  Keep Knife (`shared/*_KeepKnife.lua`, 10% a level): vanilla's stuck-knife roll is Java (`applyKnifeDeathEffect`),
+  so each side undoes `attachKnife` in `OnWeaponHitCharacter`, which fires right after it on the attacker's client
+  and on the server (`Hit.process` ~153); the MP roll hashes zombie online ID + item ID so both sides agree;
+  a master's swing with no target clears the crit flag, which vanilla writes only for a swing with a target
+  (`pressedAttack` ~3373), so a stale jaw-stab crit replayed the jaw stab on every miss; `tests/knife_test.py`); `client/*_FishFinder.lua`. Third harness file `tests3.lua` (14
   checks: signatures at mastery 0, inactive, the trap wrappers against a mock `STrapGlobalObject`). The harness needs
   `unpack = table.unpack` for Lua 5.5.
 - Phase 3b, first part (same day): the relay grew zombie actions (`zombieAct` -> server: signature, distance, and
@@ -364,6 +376,8 @@ Engine facts are from the 42.21 jar (Vineflower, recipe in ZomboidFixesB42's CLA
   Also in the block action (user, 2026-11-09; Dig furrows played once, as reported below, its fixes and Remove plots not; digging tool required, the options hidden without one): "Remove plots" (dead / rotten / destroyed, picked area) and "Dig furrows" (`server/*_FurrowCursor.lua`, rake-style 3 x 3 cursor that stays until cancelled, one action of 110 per click; `ISPlowAction:complete` removes any plant it finds, so the server's `canFurrow` re-checks). Strain and worms stay per square. Sight only validates the click, never picks squares (`tryBuild` runs `walkTo` + `create` in one call, so a per-square sight test sees from the click spot: 4 dug of 9, reported 2026-11-09). Field work always walks, cheats too: `tryBuild` skips `walkTo` under Build Cheat, so the cursor queues its walk in `create`, and `FIELD_REACH` on the server silently drops anything farther.
   World menus (user, 2026-11-09, not played): the field options sit in a "Homesteading" submenu, on a clicked crop or furrow, plus diggable ground with a tool (Dig furrows only there). Triage has no world menu any more, the key only (same day; a menu only for the wounded was built and dropped, needing the server to send each master who is wounded, since a client cannot read another player's body). Battering ram ("bowl them over" until 2026-11-08; `SigBowlOver`, relay kind "bowl") in
   `client/*_Movement.lua`: the
+  a zombie attacking the master is knocked down within its 1.0-tile bite reach (2026-11-30: only contact at 0.65 did,
+  while every zombie within 0.8 was already not solid, so attackers passed at 0.65-1.0 bit the master's back); the
   nearest standing zombie within a tile, from any direction, is set as `setBumpedChr` (vanilla bumps, and so
   trips, only a character that is not the last bumped one, `IsoMovingObject.separate` ~1221, on contact from any
   angle; the first version's ~70 degree cone in front let zombies standing still, brushed at an angle, trip the master:

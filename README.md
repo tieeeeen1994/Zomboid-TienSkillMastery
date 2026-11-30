@@ -73,7 +73,8 @@ effects apply with a weapon of its kind.
   swinging -15%, 20% chance to undo wear; with anything in hand: stomp damage +20%, shoves deal 0.25 damage.
 - **Knifework** (Short Blade, Sneaking): damage +10%, attack speed +30%, endurance used swinging -15%, 20% chance
   to undo wear, endurance used running while sneaking -15%, +25% damage to zombies not targeting you, and 10% a
-  level that a close one-on-one knife stab is a jaw stab (vanilla only jaw-stabs on a critical hit).
+  level that a close one-on-one knife stab (no other zombie within 4 tiles; while sneaking, none that has noticed you) is a jaw stab (vanilla only jaw-stabs
+  on a critical hit), and 10% a level that a jaw stab does not leave your knife stuck in the zombie (never at 10).
 - **Conditioning** (Strength, Fitness): endurance used -10%, endurance recovery +10%, carry weight +5, Strength and
   Fitness decay -25%, muscle strain from everything (fighting, climbing, carrying, farming, exercise) -25%.
 - **Freerunning** (Sprinting, Lightfooted): sprinting speed +15%, running speed +10%, crouched walking and running speed +5%, endurance used running -15%, 20% of attacks by zombies and players miss you (no damage, no wound, no flinch; animals still hit), drop one floor without harm from mastery 3, two from 6 and three from 9, and from those levels any higher fall lands as if it were one floor lower.
@@ -129,7 +130,7 @@ moment it is picked (it does not grow with mastery levels).
   Skill, strength and condition count as for a swing. What the throw can reach is outlined (colour in Options > Mods).
 - **Spearcraft:** *Javelin*: the same throw with a spear, just as far and as hard: spares first (main inventory, then hotbar,
   then the one in your hand), and it flies point first.
-- **Knifework:** *Lunge*: with at most one zombie after you, a stab at a zombie up to 1.5 tiles away (vanilla: 0.6) is a jaw stab, and you lunge in to close the gap.
+- **Knifework:** *Lunge*: while sneaking, with no other zombie within 4 tiles that has noticed you, a stab at a zombie up to 2 tiles away (vanilla: 0.6) can be a jaw stab, and a jaw stab lunges in to close the gap. Zombies cannot bite you from the first frame of a jaw stab (vanilla: only from a tenth of the way in).
 - **Conditioning:** *Pack Mule*: the Heavy Load moodle counts one level lower, for everything it does (speed, endurance, health, combat, climbing); just over your max weight there is no moodle at all.
 - **Stealth:** *Distraction Throw*: in combat stance, the distraction key (K, rebindable; it can share a key with the axe throw) lobs the junk
   in your hand up to 15 tiles on a grenade-like arc: bottles, jars and glasses, cans, scrap metal, stones and bricks (a master sees "Throwable" in their
