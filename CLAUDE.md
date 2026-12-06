@@ -143,7 +143,8 @@ are in `docs/working-rules.md` (2026-11-11, user: keep every memory in the repos
 - Lua sees a Java class's methods and static fields only: instance fields read as nil, so look for getters.
 
 Windows tools: Python is `py` (since 2026-11-20 only `python` is on the PATH: `python -I scripts/...`). The game is at `C:/Program Files (x86)/Steam/steamapps/common/ProjectZomboid`; its `jre64/bin/java.exe`
-runs Vineflower on the jar's Java 25 classes (recipe in ZomboidFixesB42's `CLAUDE.md`, a separate repo).
+runs Vineflower on the jar's Java 25 classes. Ready decompiles and the tools: the modding hub `D:\Zomboid` (its
+README.md; `D:\Zomboid\<version>\src`, `decompile.sh`, `fetch.sh`).
 
 ### Sounds (2026-11-11)
 

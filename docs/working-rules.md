@@ -163,6 +163,10 @@ the game"): don't offer slowed time as a pause again.
 
 ### Decompiling the game on this PC (Windows)
 
+First choice: the modding hub `D:\Zomboid` (its README.md): `D:\Zomboid\<version>\src` is a full decompile and
+`media\lua` / `media\scripts` the vanilla files of that build; `decompile.sh <version>` makes one. The single-class
+recipe below still works for a quick look.
+
 `projectzomboid.jar` is Java 25 (class version 69). The installed JDK 23's `javap` refuses it, and the game's
 `jre64` has no `javap`. What works:
 
