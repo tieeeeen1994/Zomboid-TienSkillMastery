@@ -70,5 +70,7 @@ description=[*][b]Fieldcraft:[/b] Steady Eyes, Sixth Sense
 description=[/list]
 description=
 description=Every mastery's effects and every signature ability in full: see the pinned thread in the Discussions tab, or click a mastery in the in-game Mastery tab.
+description=
+description=[url=https://ko-fi.com/tieeeeen1994][img]https://i.imgur.com/30OK0zE.png[/img][/url]
 tags=Build 42;Misc;Multiplayer
 visibility=public
