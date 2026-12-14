@@ -1,5 +1,0 @@
-0.4.11
-
-Build 42.23
-- Running Reload also covers the game's new manual chambering (one loose round straight into the chamber), so running no longer stops it. The arms do not show that animation while running yet.
-- No more warning in the log about a vehicle repair file the game moved.
