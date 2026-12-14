@@ -91,7 +91,12 @@ local M = TienSkillMastery
 local RELOAD = { ISReloadWeaponAction = true, ISInsertMagazine = true, ISEjectMagazine = true,
     ISLoadBulletsInMagazine = true, ISRackFirearm = true, ISUnloadBulletsFromFirearm = true,
     ISUnloadBulletsFromMagazine = true,
-    ISStackedMagazine = true }   -- Gunworks (jungle-mag flip); its class may not exist yet, see wrapReloadClasses
+    ISStackedMagazine = true,    -- Gunworks (jungle-mag flip); its class may not exist yet, see wrapReloadClasses
+    -- Build 42.23's manual chambering (shared/TimedActions/ISChamberRound.lua, traced in 42.23.0-RC4, 2026-12-14):
+    -- one loose round into the chamber, queued by vanilla's reload at Reloading 5+ and offered on its own; vanilla
+    -- has stopOnRun = true. Timed by maxTime (getDuration = 100 / ReloadSpeed), no anim events, so in single player
+    -- its timers find nothing to drive. Not required: the class does not exist on 42.22, where this entry is unused.
+    ISChamberRound = true }
 local EQUIP = { ISEquipWeaponAction = true, ISUnequipAction = true }
 
 local function quickdrawApplies(character, item)

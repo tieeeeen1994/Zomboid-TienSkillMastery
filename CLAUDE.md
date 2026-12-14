@@ -9,6 +9,12 @@ The notes below grew as a log, and v1 sections are marked superseded. This secti
   2026-11-22/23). Fire Rate for single fire only and reaching Gunworks
   guns at last (`client/*_Combat.lua` header), Gunworks' `ISStackedMagazine` in the run-and-gun reload list
   (`shared/*_Signatures.lua`), the run-reload nodes regenerated with Hot Brass VCEF added (item 5 below). Not played.
+- **Build 42.23 (2026-12-14, after the 42.23.0-RC4 audit, not played; no version bump yet):** `ISChamberRound`
+  (42.23's manual chambering, queued by vanilla's reload at Reloading 5+, `stopOnRun = true`) joins the run-and-gun
+  reload list (`shared/*_Signatures.lua`); its `LoadChamber*` animation is not among the run-reload nodes (42.23-only
+  clips `bob_reload_*_one_round`; `make_run_reload.py` reads 42.22's), so the arms do not show it while running.
+  `shared/*_Repairs.lua` no longer requires `TimedActions/ISFixVehiclePartAction` (42.23 moved it to
+  `Vehicles/TimedActions`; vanilla shared files load first anyway).
 - **0.4.8 (2026-11-28, not played):** Wild Swing (push back) stopped once Bludgeoning's extra targets came in
   (reported): every zombie the swing hit was spared the push, and the extra targets take a damage split
   (`getHitDamage` by hit index) that rarely staggers them. Now only the first hit is spared (the hitreaction

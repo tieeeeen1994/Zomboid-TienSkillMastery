@@ -21,8 +21,10 @@ Where 42.21 decides each thing (all on the attacking client; in MP the hit packe
   plus `ADDITIONAL_CRITICAL_HIT_CHANCE_DEFAULT` from behind, none with `NoCriticals`), before `OnWeaponSwing`. There a
   shot with a target and no crit becomes one with chance bonus / (100 - base), so P(crit) = base + bonus, base being
   vanilla's chance for its target: the zombie at the `TargetDist` that `pressedAttack` stored (~3353). When that is
-  not found (a player or animal target), the chance is bonus / 100. Guns of Tien's Gun Critical Hits option (Old /
-  Enhanced) rolls every target after the first again in `OnWeaponHitCharacter`, with `calculateCritChance`, which
+  not found (a player or animal target), the chance is bonus / 100. Build 42.23 rolls every target again itself
+  (`processHit` ~2928, the client's own player, with `calculateCritChance`, after this event), and Guns of Tien's Gun
+  Critical Hits option (Default / Enhanced since its 3.34.0 relabel) rolls every target after the first again in
+  `OnWeaponHitCharacter`, with `calculateCritChance`, which
   adds the gun's `getCriticalChance()`; so the gun's crit chance is also raised by the bonus for the shot at
   `OnWeaponSwingHitPoint`, like the other fields, and those targets get it too. Client only: a hit on a zombie is
   rolled by the shooter's client in 42.22, hits on players and animals by the server, which this file never reaches.
@@ -566,7 +568,8 @@ local function onHitPoint(owner, weapon)
         if hit > 0 and aiming > 0 then
             change(entry, "aimHit", weapon:getAimingPerkHitChanceModifier() + hit / aiming)
         end
-        -- For per-target crit rolls after this event (Guns of Tien's Old / Enhanced); see Firearm crit above.
+        -- For per-target crit rolls after this event (Build 42.23's own in processHit, Guns of Tien's Default / Enhanced);
+        -- see Firearm crit above.
         local crit = M.val(owner, "Firearms.Crit")
         if crit > 0 and not weapon:hasTag(ItemTag.NO_CRITICALS) then
             change(entry, "crit", weapon:getCriticalChance() + crit)

@@ -28,7 +28,9 @@ next sent (the server's copy, which rolls zombie hits, is right at once).
 
 require "TienSkillMastery"
 require "TimedActions/ISFixAction"
-require "TimedActions/ISFixVehiclePartAction"
+-- ISFixVehiclePartAction is not required: Build 42.23 moved it to Vehicles/TimedActions (the old path logs
+-- 'require("TimedActions/ISFixVehiclePartAction") failed' there, the new one on 42.22). Every vanilla shared file
+-- loads before any mod's, so it is defined here on both builds.
 require "TimedActions/ISRepairClothing"
 require "TimedActions/ISRemovePatch"
 local M = TienSkillMastery
